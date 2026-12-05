@@ -64,12 +64,16 @@ document.addEventListener('DOMContentLoaded', function () {
         buyNowBtn.addEventListener('click', function (e) {
             e.preventDefault();
 
+            const activeSize = document.querySelector('.size-pill.active');
+            if (!activeSize) {
+                alert("Please select size");
+                return;
+            }
+
             const productTitleEl = document.querySelector('h1');
             const productTitle = productTitleEl ? productTitleEl.textContent.trim() : "Hebor Item";
-            
-            const activeSize = document.querySelector('.size-pill.active');
-            const selectedSize = activeSize ? activeSize.getAttribute('data-size') : 'MEDIUM';
-            
+            const selectedSize = activeSize.getAttribute('data-size');
+
             const currentQtyEl = document.getElementById('qtyDisplay');
             const currentQty = currentQtyEl ? (parseInt(currentQtyEl.textContent.trim()) || 1) : 1;
 
@@ -88,10 +92,15 @@ document.addEventListener('DOMContentLoaded', function () {
     const addToBagBtn = document.getElementById('addToShopping bagBtn') || document.getElementById('addToCartBtn') || document.getElementById('addToBagBtn');
     if (addToBagBtn) {
         addToBagBtn.addEventListener('click', function () {
+            const activeSize = document.querySelector('.size-pill.active');
+            if (!activeSize) {
+                alert("Please select size");
+                return;
+            }
+
             const productTitleEl = document.querySelector('h1');
             const productTitle = productTitleEl ? productTitleEl.textContent.trim() : "Hebor Item";
-            const activeSize = document.querySelector('.size-pill.active');
-            const selectedSize = activeSize ? activeSize.getAttribute('data-size') : 'MEDIUM';
+            const selectedSize = activeSize.getAttribute('data-size');
             const currentQty = qtyDisplay ? (parseInt(qtyDisplay.textContent.trim()) || 1) : 1;
 
             const productImgEl = document.querySelector('main img');
@@ -123,7 +132,6 @@ document.addEventListener('DOMContentLoaded', function () {
             alert(`Tagumpay! Naidagdag ang ${currentQty}x ${productTitle} (${selectedSize}) sa iyong Shopping Bag.`);
         });
     }
-
     // ==========================================
     // 5. SHOPPING BAG PAGE LOGIC
     // ==========================================
@@ -649,4 +657,71 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
     
+    // ==========================================
+    // 10. BURGER BUTTON FOR MOBILE NAV BAR
+    // ==========================================
+
+    const navEl = document.querySelector('nav.navbar');
+    const navFluid = navEl ? navEl.querySelector('.container-fluid') : null;
+
+    if (navEl && navFluid && !navFluid.querySelector('.hebor-mobile-burger')) {
+        const burgerBtn = document.createElement('button');
+        burgerBtn.type = 'button';
+        burgerBtn.className = 'hebor-mobile-burger';
+        burgerBtn.setAttribute('aria-label', 'Open navigation menu');
+        burgerBtn.innerHTML = '&#9776;';
+        navFluid.insertBefore(burgerBtn, navFluid.firstChild);
+
+        const navModal = document.createElement('div');
+        navModal.id = 'heborMobileNavModal';
+        navModal.setAttribute('role', 'dialog');
+        navModal.setAttribute('aria-modal', 'true');
+        navModal.setAttribute('aria-label', 'Navigation Menu');
+        navModal.innerHTML = `
+            <div class="hebor-mobile-nav-card">
+                <div class="hebor-mobile-nav-top">
+                    <span class="hebor-mobile-nav-title">MENU</span>
+                    <button type="button" id="heborMobileNavClose" class="hebor-search-close" aria-label="Close menu">&times;</button>
+                </div>
+                <div class="hebor-mobile-nav-links">
+                    <a href="store.html" class="hebor-mobile-nav-link">STORE</a>
+                    <a href="about_us.html" class="hebor-mobile-nav-link">ABOUT US</a>
+                    <a href="contact_us.html" class="hebor-mobile-nav-link">CONTACT US</a>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(navModal);
+
+        const navClose = document.getElementById('heborMobileNavClose');
+
+        function openMobileNavModal() {
+            navModal.classList.add('active');
+        }
+
+        function closeMobileNavModal() {
+            navModal.classList.remove('active');
+        }
+
+        burgerBtn.addEventListener('click', openMobileNavModal);
+        navClose.addEventListener('click', closeMobileNavModal);
+
+        navModal.addEventListener('click', function (e) {
+            if (e.target === navModal) {
+                closeMobileNavModal();
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && navModal.classList.contains('active')) {
+                closeMobileNavModal();
+            }
+        });
+
+        window.addEventListener('resize', function () {
+            if (window.innerWidth >= 992 && navModal.classList.contains('active')) {
+                closeMobileNavModal();
+            }
+        });
+        
+    }
 });
